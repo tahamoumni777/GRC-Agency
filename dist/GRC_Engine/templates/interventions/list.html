@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Liste des Interventions - GRC{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-task me-2"></i>Liste des Interventions</h2>
+    <div>
+        <a href="{{ url_for('interventions_kanban') }}" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-kanban me-1"></i>Vue Kanban
+        </a>
+        {% if current_user.role in ['agent', 'manager'] %}
+        <a href="{{ url_for('intervention_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle Intervention
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Statut</label>
+                <select name="statut" class="form-select">
+                    <option value="">Tous</option>
+                    <option value="nouvelle" {{ 'selected' if filters.statut == 'nouvelle' }}>Nouvelle</option>
+                    <option value="en_cours" {{ 'selected' if filters.statut == 'en_cours' }}>En cours</option>
+                    <option value="executee" {{ 'selected' if filters.statut == 'executee' }}>Exécutée</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Secteur</label>
+                <select name="secteur" class="form-select">
+                    <option value="">Tous</option>
+                    {% for s in secteurs %}
+                    <option value="{{ s.id }}" {{ 'selected' if filters.secteur == s.id|string }}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Date début</label>
+                <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Date fin</label>
+                <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Recherche</label>
+                <input type="text" name="search" class="form-control" placeholder="N°, Client..." value="{{ filters.search }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Filtrer
+                </button>
+                <a href="{{ url_for('interventions_list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Export buttons -->
+<div class="mb-3">
+    <div class="btn-group">
+        <a href="{{ url_for('export_excel', **filters) }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+        </a>
+        <a href="{{ url_for('export_csv', **filters) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-filetype-csv me-1"></i>CSV
+        </a>
+        <a href="{{ url_for('export_pdf', **filters) }}" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+        </a>
+    </div>
+    <span class="ms-3 text-muted">{{ interventions|length }} intervention(s) trouvée(s)</span>
+</div>
+
+<!-- Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>N° Intervention</th>
+                        <th>N° Contrat</th>
+                        <th>Client</th>
+                        <th>Secteur</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                        <th>Date Lancée</th>
+                        <th>Date Limite</th>
+                        <th>Délai</th>
+                        <th>Respect</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for intervention in interventions %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('intervention_detail', id=intervention.id) }}" class="fw-bold">
+                                {{ intervention.numero_intervention }}
+                            </a>
+                        </td>
+                        <td><small>{{ intervention.num_contrat or '-' }}</small></td>
+                        <td>
+                            <div>{{ intervention.nom_client }}</div>
+                            <small class="text-muted">{{ intervention.numero_client }}</small>
+                        </td>
+                        <td>{{ intervention.secteur.name if intervention.secteur else '-' }}</td>
+                        <td><small>{{ intervention.type_lancement.name if intervention.type_lancement else '-' }}</small></td>
+                        <td>
+                            <span class="badge bg-{{ intervention.statut_color }}">
+                                {{ intervention.statut_display }}
+                            </span>
+                        </td>
+                        <td>{{ intervention.date_lancee.strftime('%d/%m/%Y') if intervention.date_lancee else '-' }}</td>
+                        <td>{{ intervention.date_limite.strftime('%d/%m/%Y') if intervention.date_limite else '-' }}</td>
+                        <td>{{ intervention.delai_traitement if intervention.delai_traitement else '-' }}j</td>
+                        <td>
+                            {% if intervention.respect_delai %}
+                                <span class="badge bg-{{ 'success' if intervention.respect_delai == 'OUI' else 'danger' }}">
+                                    {{ intervention.respect_delai }}
+                                </span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('intervention_detail', id=intervention.id) }}" class="btn btn-outline-primary" title="Voir">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.role in ['agent', 'manager'] %}
+                                <a href="{{ url_for('intervention_edit', id=intervention.id) }}" class="btn btn-outline-secondary" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="11" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                            <p class="mb-0 mt-2">Aucune intervention trouvée</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

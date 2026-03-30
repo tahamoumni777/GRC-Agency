@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - GRC{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <!-- Animated background shapes -->
+    <div style="position: absolute; top: 10%; left: 10%; width: 300px; height: 300px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.2)); border-radius: 50%; filter: blur(60px);"></div>
+    <div style="position: absolute; bottom: 10%; right: 10%; width: 400px; height: 400px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(236, 72, 153, 0.15)); border-radius: 50%; filter: blur(80px);"></div>
+    
+    <div class="login-card">
+        <div class="logo">
+            <i class="bi bi-clipboard-check-fill"></i>
+            <h2>Gestion des Réclamations</h2>
+            <p>Division Clientèle - Système de Suivi</p>
+        </div>
+        
+        <form method="POST">
+            <div class="mb-4">
+                <label for="username" class="form-label">Nom d'utilisateur</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background: var(--gray-50); border: 2px solid var(--gray-200); border-right: none; border-radius: 8px 0 0 8px;">
+                        <i class="bi bi-person" style="color: var(--gray-500);"></i>
+                    </span>
+                    <input type="text" class="form-control" id="username" name="username" 
+                           style="border-left: none; border-radius: 0 8px 8px 0;" 
+                           placeholder="Entrez votre identifiant" required autofocus>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="password" class="form-label">Mot de passe</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background: var(--gray-50); border: 2px solid var(--gray-200); border-right: none; border-radius: 8px 0 0 8px;">
+                        <i class="bi bi-lock" style="color: var(--gray-500);"></i>
+                    </span>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           style="border-left: none; border-radius: 0 8px 8px 0;" 
+                           placeholder="Entrez votre mot de passe" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 py-3" style="font-size: 1rem;">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+            </button>
+        </form>
+        
+        <div class="mt-4 pt-4" style="border-top: 1px solid var(--gray-200);">
+            <p class="text-center mb-3" style="color: var(--gray-500); font-size: 0.85rem; font-weight: 500;">
+                <i class="bi bi-info-circle me-1"></i>Comptes de démonstration
+            </p>
+            <div class="row g-2">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background: var(--gray-50);">
+                        <div>
+                            <span class="badge" style="background: linear-gradient(135deg, #ef4444, #dc2626); font-size: 0.7rem;">Manager</span>
+                        </div>
+                        <code style="font-size: 0.8rem; color: var(--gray-700);">admin / admin123</code>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background: var(--gray-50);">
+                        <div>
+                            <span class="badge" style="background: linear-gradient(135deg, #6366f1, #4f46e5); font-size: 0.7rem;">Agent</span>
+                        </div>
+                        <code style="font-size: 0.8rem; color: var(--gray-700);">agent1 / agent123</code>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background: var(--gray-50);">
+                        <div>
+                            <span class="badge" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 0.7rem;">Technicien</span>
+                        </div>
+                        <code style="font-size: 0.8rem; color: var(--gray-700);">tech1 / tech123</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

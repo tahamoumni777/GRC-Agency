@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Utilisateurs - GRC{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people me-2"></i>Gestion des Utilisateurs</h2>
+    <a href="{{ url_for('user_new') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Nouvel Utilisateur
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nom complet</th>
+                        <th>Nom d'utilisateur</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Statut</th>
+                        <th>Date création</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="{{ 'table-secondary' if not user.is_active }}">
+                        <td>
+                            <i class="bi bi-person-circle me-2"></i>
+                            <strong>{{ user.full_name }}</strong>
+                        </td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.role == 'manager' %}
+                            <span class="badge bg-danger">{{ user.role_display }}</span>
+                            {% elif user.role == 'agent' %}
+                            <span class="badge bg-primary">{{ user.role_display }}</span>
+                            {% else %}
+                            <span class="badge bg-success">{{ user.role_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">Actif</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.created_at.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('user_edit', id=user.id) }}" class="btn btn-outline-primary" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('user_toggle_active', id=user.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-{{ 'danger' if user.is_active else 'success' }}" 
+                                            title="{{ 'Désactiver' if user.is_active else 'Activer' }}">
+                                        <i class="bi bi-{{ 'toggle-off' if user.is_active else 'toggle-on' }}"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h5>Légende des rôles</h5>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <span class="badge bg-primary me-2">Agent de Saisie</span>
+                    <small class="text-muted">Crée les nouveaux tickets de réclamation</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <span class="badge bg-danger me-2">Manager</span>
+                    <small class="text-muted">Assigne les tâches, consulte les statistiques</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <span class="badge bg-success me-2">Technicien</span>
+                    <small class="text-muted">Met à jour le statut sur le terrain</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
